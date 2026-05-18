@@ -1,0 +1,75 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pv-udpv/claude-plugin-schemas/main/schemas/claude-plugin.schema.json",
+  "name": "deployment-tools",
+  "version": "2.1.0",
+  "description": "Deployment automation tools for Kubernetes and Vercel.",
+  "author": {
+    "name": "Dev Team",
+    "email": "dev@example.com",
+    "url": "https://example.com"
+  },
+  "homepage": "https://docs.example.com/deployment-tools",
+  "repository": "https://github.com/pv-udpv/deployment-tools",
+  "license": "MIT",
+  "keywords": ["deployment", "ci-cd", "kubernetes"],
+  "skills": "./custom/skills/",
+  "commands": ["./commands/deploy.md", "./commands/rollback.md"],
+  "agents": ["./agents/release-manager.md"],
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": {
+    "vault": {
+      "command": "node",
+      "args": ["./scripts/vault-mcp.js"],
+      "env": { "VAULT_ADDR": "${user_config.VAULT_ADDR}" }
+    }
+  },
+  "lspServers": {
+    "gopls": {
+      "command": "gopls",
+      "extensionToLanguage": { "go": "go" },
+      "transport": "stdio",
+      "restartOnCrash": true,
+      "maxRestarts": 3
+    }
+  },
+  "userConfig": {
+    "VAULT_ADDR": {
+      "type": "string",
+      "title": "Vault address",
+      "description": "HTTPS endpoint of your HashiCorp Vault instance.",
+      "required": true,
+      "default": "https://vault.example.com:8200"
+    },
+    "VAULT_TOKEN": {
+      "type": "string",
+      "title": "Vault token",
+      "description": "Authentication token for Vault.",
+      "sensitive": true,
+      "required": true
+    },
+    "MAX_PARALLEL": {
+      "type": "number",
+      "title": "Max parallel deploys",
+      "description": "Upper bound on concurrent deployments.",
+      "min": 1,
+      "max": 16,
+      "default": 4
+    }
+  },
+  "channels": [
+    {
+      "server": "vault",
+      "userConfig": {
+        "VAULT_NAMESPACE": {
+          "type": "string",
+          "title": "Vault namespace",
+          "description": "Optional Vault namespace override."
+        }
+      }
+    }
+  ],
+  "dependencies": [
+    "logger-base",
+    { "name": "secrets-vault", "version": "~2.1.0" }
+  ]
+}

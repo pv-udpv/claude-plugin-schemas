@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/pv-udpv/claude-plugin-schemas/main/schemas/chatgpt-ai-plugin.schema.json",
+  "title": "Legacy ChatGPT Plugin — ai-plugin.json manifest",
+  "description": "Strict JSON Schema (Draft 2020-12) for the deprecated OpenAI ChatGPT Plugins manifest (.well-known/ai-plugin.json). Reference: https://github.com/openai/plugins-quickstart/blob/main/.well-known/ai-plugin.json. Retained for migration to the Apps SDK.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "name_for_human",
+    "name_for_model",
+    "description_for_human",
+    "description_for_model",
+    "auth",
+    "api",
+    "logo_url",
+    "contact_email",
+    "legal_info_url"
+  ],
+  "properties": {
+    "$schema": { "type": "string", "format": "uri" },
+    "schema_version": {
+      "const": "v1",
+      "description": "Manifest schema version. The only documented value is 'v1'."
+    },
+    "name_for_human": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50,
+      "description": "Human-facing plugin name shown in ChatGPT UI."
+    },
+    "name_for_model": {
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$",
+      "minLength": 1,
+      "maxLength": 50,
+      "description": "Machine-facing identifier referenced by the model."
+    },
+    "description_for_human": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "description_for_model": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000,
+      "description": "Up to 8000 chars. Primary prompt-budget slot for tool-use guidance."
+    },
+    "auth": { "$ref": "#/$defs/auth" },
+    "api": { "$ref": "#/$defs/api" },
+    "logo_url": { "type": "string", "format": "uri" },
+    "contact_email": { "type": "string", "format": "email" },
+    "legal_info_url": { "type": "string", "format": "uri" }
+  },
+
+  "$defs": {
+    "auth": {
+      "type": "object",
+      "required": ["type"],
+      "oneOf": [
+        { "$ref": "#/$defs/authNone" },
+        { "$ref": "#/$defs/authUserHttp" },
+        { "$ref": "#/$defs/authServiceHttp" },
+        { "$ref": "#/$defs/authOAuth" }
+      ]
+    },
+    "authNone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "none" }
+      }
+    },
+    "authUserHttp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "authorization_type"],
+      "properties": {
+        "type": { "const": "user_http" },
+        "authorization_type": { "enum": ["bearer", "basic"] }
+      }
+    },
+    "authServiceHttp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "authorization_type", "verification_tokens"],
+      "properties": {
+        "type": { "const": "service_http" },
+        "authorization_type": { "enum": ["bearer"] },
+        "verification_tokens": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 },
+          "minProperties": 1,
+          "description": "Map of plugin-store verification token IDs to opaque tokens."
+        }
+      }
+    },
+    "authOAuth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "client_url",
+        "scope",
+        "authorization_url",
+        "authorization_content_type",
+        "verification_tokens"
+      ],
+      "properties": {
+        "type": { "const": "oauth" },
+        "client_url": { "type": "string", "format": "uri" },
+        "scope": { "type": "string" },
+        "authorization_url": { "type": "string", "format": "uri" },
+        "authorization_content_type": {
+          "enum": [
+            "application/json",
+            "application/x-www-form-urlencoded"
+          ]
+        },
+        "verification_tokens": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 },
+          "minProperties": 1
+        }
+      }
+    },
+    "api": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "url"],
+      "properties": {
+        "type": {
+          "enum": ["openapi"],
+          "description": "Only 'openapi' is documented."
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Public URL serving the OpenAPI 3.x spec for the plugin's HTTP API."
+        },
+        "is_user_authenticated": { "type": "boolean" },
+        "has_user_authentication": { "type": "boolean" }
+      }
+    }
+  }
+}

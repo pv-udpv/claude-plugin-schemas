@@ -1,0 +1,26 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pv-udpv/claude-plugin-schemas/main/schemas/chatgpt-ai-plugin.schema.json",
+  "schema_version": "v1",
+  "name_for_human": "TODO List",
+  "name_for_model": "todo",
+  "description_for_human": "Manage your TODO list. Add, remove, and view TODOs.",
+  "description_for_model": "Plugin for managing a TODO list. The model can call addItem/removeItem/listItems endpoints described in the OpenAPI spec.",
+  "auth": {
+    "type": "oauth",
+    "client_url": "https://auth.example.com/oauth/authorize",
+    "scope": "todos:read todos:write",
+    "authorization_url": "https://auth.example.com/oauth/token",
+    "authorization_content_type": "application/json",
+    "verification_tokens": {
+      "openai": "Tk_oauth_verification_token_value"
+    }
+  },
+  "api": {
+    "type": "openapi",
+    "url": "https://todo.example.com/openapi.yaml",
+    "is_user_authenticated": true
+  },
+  "logo_url": "https://todo.example.com/logo.png",
+  "contact_email": "legal@example.com",
+  "legal_info_url": "https://todo.example.com/legal"
+}

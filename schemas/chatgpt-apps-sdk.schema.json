@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/pv-udpv/claude-plugin-schemas/main/schemas/chatgpt-apps-sdk.schema.json",
+  "title": "ChatGPT Apps SDK — MCP Server App Manifest",
+  "description": "Strict JSON Schema (Draft 2020-12) for the OpenAI Apps SDK MCP server manifest (https://developers.openai.com/apps-sdk/build/mcp-server). Combines the MCP server constructor metadata, app resource (widget) registration, and tool registration with annotations + _meta extensions used by ChatGPT.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["server"],
+  "properties": {
+    "$schema": { "type": "string", "format": "uri" },
+    "server": { "$ref": "#/$defs/serverMeta" },
+    "resources": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/appResource" }
+    },
+    "tools": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/appTool" }
+    }
+  },
+
+  "$defs": {
+    "serverMeta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$",
+          "description": "Machine-readable name of the MCP server."
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+        }
+      }
+    },
+    "appResource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "uri", "mimeType"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "uri": {
+          "type": "string",
+          "pattern": "^ui://.+",
+          "description": "Resource URI (e.g. ui://widget/name.html). Acts as a cache key."
+        },
+        "mimeType": {
+          "const": "text/html;profile=mcp-app",
+          "description": "Must be text/html;profile=mcp-app (the RESOURCE_MIME_TYPE constant)."
+        },
+        "text": {
+          "type": "string",
+          "description": "HTML/JS/CSS content of the widget."
+        },
+        "_meta": { "$ref": "#/$defs/resourceMeta" }
+      }
+    },
+    "resourceMeta": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "ui": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["domain"],
+          "properties": {
+            "prefersBorder": { "type": "boolean" },
+            "domain": {
+              "type": "string",
+              "format": "uri",
+              "description": "REQUIRED for submission. Unique domain where the widget is hosted."
+            },
+            "csp": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["connectDomains", "resourceDomains"],
+              "properties": {
+                "connectDomains": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "Allowed host origins for fetch/API calls."
+                },
+                "resourceDomains": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "Allowed host origins for static assets."
+                },
+                "frameDomains": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "Optional allowed origins for embedding sub-iframes."
+                }
+              }
+            }
+          }
+        },
+        "openai/widgetDescription": { "type": "string" },
+        "openai/widgetCSP": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "redirect_domains": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "appTool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description", "inputSchema"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$"
+        },
+        "title": { "type": "string" },
+        "description": { "type": "string", "minLength": 1 },
+        "inputSchema": {
+          "type": "object",
+          "description": "Tool argument schema (Zod-compiled or JSON Schema)."
+        },
+        "outputSchema": {
+          "type": "object",
+          "description": "Schema for structuredContent returned by the tool."
+        },
+        "annotations": { "$ref": "#/$defs/toolAnnotations" },
+        "_meta": { "$ref": "#/$defs/toolMeta" }
+      }
+    },
+    "toolAnnotations": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "readOnlyHint": {
+          "type": "boolean",
+          "description": "true if tool only retrieves/lists/looks-up data; false if it can create/update/delete or trigger actions."
+        },
+        "destructiveHint": {
+          "type": "boolean",
+          "description": "true if tool can cause irreversible outcomes (delete, overwrite, send messages, revoke access)."
+        },
+        "openWorldHint": {
+          "type": "boolean",
+          "description": "true if tool can write to or change publicly-visible internet state."
+        }
+      }
+    },
+    "toolMeta": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "ui": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "resourceUri": {
+              "type": "string",
+              "pattern": "^ui://.+",
+              "description": "Points to a registered UI template URI for this tool."
+            },
+            "visibility": {
+              "type": "array",
+              "items": { "enum": ["model", "app"] },
+              "uniqueItems": true
+            }
+          }
+        },
+        "openai/toolInvocation/invoking": { "type": "string" },
+        "openai/toolInvocation/invoked": { "type": "string" },
+        "openai/fileParams": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Top-level inputSchema fields containing file references."
+        }
+      }
+    }
+  }
+}

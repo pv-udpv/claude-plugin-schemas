@@ -1,0 +1,62 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pv-udpv/claude-plugin-schemas/main/schemas/claude-marketplace.schema.json",
+  "name": "acme-tools",
+  "description": "Curated Claude Code plugins for Acme Corp engineering.",
+  "version": "1.4.0",
+  "owner": {
+    "name": "Acme Platform",
+    "email": "platform@acme.example"
+  },
+  "metadata": {
+    "pluginRoot": "./plugins"
+  },
+  "allowCrossMarketplaceDependenciesOn": ["claude-plugins-official"],
+  "plugins": [
+    {
+      "name": "formatter",
+      "source": "formatter",
+      "description": "Repo-style code formatter integrating with Prettier/Ruff.",
+      "category": "code-quality",
+      "tags": ["formatter", "lint"]
+    },
+    {
+      "name": "k8s-deployer",
+      "source": {
+        "source": "github",
+        "repo": "pv-udpv/k8s-deployer",
+        "ref": "v0.4.2",
+        "sha": "9f3b1a4c2d5e6f7081a2b3c4d5e6f70819283746"
+      },
+      "category": "deployment",
+      "tags": ["kubernetes", "deploy"],
+      "strict": true
+    },
+    {
+      "name": "monorepo-skills",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/pv-udpv/monorepo.git",
+        "path": "tools/claude-plugin",
+        "ref": "main"
+      },
+      "strict": false
+    },
+    {
+      "name": "scoped-from-npm",
+      "source": {
+        "source": "npm",
+        "package": "@acme/claude-plugin-scoped",
+        "version": "^1.0.0",
+        "registry": "https://registry.npmjs.org/"
+      }
+    },
+    {
+      "name": "tarball-mirror",
+      "source": {
+        "source": "url",
+        "url": "https://artifacts.acme.example/plugins/tarball-mirror.tar.gz",
+        "ref": "release-2026.05"
+      }
+    }
+  ]
+}

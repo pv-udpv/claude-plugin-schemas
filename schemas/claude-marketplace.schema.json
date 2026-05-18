@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/pv-udpv/claude-plugin-schemas/main/schemas/claude-marketplace.schema.json",
+  "title": "Claude Code marketplace.json manifest",
+  "description": "Strict JSON Schema (Draft 2020-12) for .claude-plugin/marketplace.json — Claude Code Plugin Marketplaces spec v2026-05-05 (https://code.claude.com/docs/en/plugin-marketplaces).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "owner", "plugins"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri",
+      "description": "JSON Schema URL for editor autocomplete. Ignored at load time."
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Marketplace identifier (kebab-case). Public-facing in /plugin install <plugin>@<marketplace>.",
+      "not": {
+        "enum": [
+          "claude-code-marketplace",
+          "claude-code-plugins",
+          "claude-plugins-official",
+          "anthropic-marketplace",
+          "anthropic-plugins",
+          "agent-skills",
+          "knowledge-work-plugins",
+          "life-sciences"
+        ]
+      }
+    },
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "email": { "type": "string", "format": "email" }
+      }
+    },
+    "plugins": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/pluginEntry" },
+      "minItems": 0
+    },
+    "description": { "type": "string" },
+    "version": { "type": "string" },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "description": { "type": "string" },
+        "version": { "type": "string" },
+        "pluginRoot": {
+          "type": "string",
+          "description": "Base directory prepended to relative plugin source paths."
+        }
+      }
+    },
+    "allowCrossMarketplaceDependenciesOn": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true,
+      "description": "Other marketplaces whose plugins this marketplace's plugins may depend on."
+    }
+  },
+
+  "$defs": {
+    "pluginEntry": {
+      "type": "object",
+      "required": ["name", "source"],
+      "additionalProperties": true,
+      "description": "May include any plugin.json field plus marketplace-specific extras: source, category, tags, strict.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "source": { "$ref": "#/$defs/pluginSource" },
+        "category": { "type": "string" },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "strict": {
+          "type": "boolean",
+          "default": true,
+          "description": "If true (default), plugin.json is the authority for component definitions and the marketplace entry can supplement it. If false, the marketplace entry IS the entire definition; presence of a plugin.json declaring components is a conflict."
+        },
+        "description": { "type": "string", "maxLength": 1024 },
+        "version": { "type": "string" },
+        "author": {
+          "type": "object",
+          "required": ["name"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "email": { "type": "string", "format": "email" },
+            "url": { "type": "string", "format": "uri" }
+          }
+        },
+        "homepage": { "type": "string", "format": "uri" },
+        "repository": { "type": "string", "format": "uri" },
+        "license": { "type": "string" },
+        "keywords": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "commands": {},
+        "agents": {},
+        "skills": {},
+        "hooks": {},
+        "mcpServers": {},
+        "lspServers": {},
+        "outputStyles": {},
+        "userConfig": {},
+        "channels": {},
+        "dependencies": {}
+      }
+    },
+    "pluginSource": {
+      "description": "Where Claude Code fetches this plugin from. String form is a relative path; object form is a discriminated union over the 'source' field.",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "description": "Relative path (e.g. './' or './plugins/my-plugin'). Resolved against metadata.pluginRoot when set."
+        },
+        { "$ref": "#/$defs/sourceGithub" },
+        { "$ref": "#/$defs/sourceUrl" },
+        { "$ref": "#/$defs/sourceGitSubdir" },
+        { "$ref": "#/$defs/sourceNpm" }
+      ]
+    },
+    "sourceGithub": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "repo"],
+      "properties": {
+        "source": { "const": "github" },
+        "repo": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0-9._-]+$",
+          "description": "GitHub shorthand 'owner/repo'."
+        },
+        "ref": { "type": "string", "description": "Branch or tag." },
+        "sha": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{7,40}$",
+          "description": "Exact commit SHA."
+        }
+      }
+    },
+    "sourceUrl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "url"],
+      "properties": {
+        "source": { "const": "url" },
+        "url": { "type": "string", "format": "uri" },
+        "ref": { "type": "string" },
+        "sha": { "type": "string", "pattern": "^[0-9a-fA-F]{7,40}$" }
+      }
+    },
+    "sourceGitSubdir": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "url", "path"],
+      "properties": {
+        "source": { "const": "git-subdir" },
+        "url": { "type": "string", "format": "uri" },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Subdirectory inside the git repo where the plugin lives."
+        },
+        "ref": { "type": "string" },
+        "sha": { "type": "string", "pattern": "^[0-9a-fA-F]{7,40}$" }
+      }
+    },
+    "sourceNpm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "package"],
+      "properties": {
+        "source": { "const": "npm" },
+        "package": { "type": "string", "minLength": 1 },
+        "version": { "type": "string" },
+        "registry": { "type": "string", "format": "uri" }
+      }
+    }
+  }
+}

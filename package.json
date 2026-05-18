@@ -1,0 +1,36 @@
+{
+  "name": "@pv-udpv/claude-plugin-schemas",
+  "version": "0.1.0",
+  "description": "Strict JSON Schema (Draft 2020-12) validation pack for Claude Code plugin.json + marketplace.json, plus ChatGPT Apps SDK and legacy ai-plugin.json manifests.",
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "schemas",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "test:negative": "node scripts/test-negative.mjs",
+    "test": "npm run validate && npm run test:negative"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pv-udpv/claude-plugin-schemas.git"
+  },
+  "keywords": [
+    "claude-code",
+    "claude-plugins",
+    "json-schema",
+    "draft-2020-12",
+    "chatgpt",
+    "apps-sdk",
+    "ai-plugin",
+    "mcp"
+  ]
+}

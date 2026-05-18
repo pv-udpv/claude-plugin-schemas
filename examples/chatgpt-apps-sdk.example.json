@@ -1,0 +1,75 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pv-udpv/claude-plugin-schemas/main/schemas/chatgpt-apps-sdk.schema.json",
+  "server": {
+    "name": "weather-app",
+    "version": "1.0.0"
+  },
+  "resources": [
+    {
+      "name": "weather-widget",
+      "uri": "ui://widget/weather.html",
+      "mimeType": "text/html;profile=mcp-app",
+      "text": "<!doctype html><html><body><div id=root></div><script src=/widget.js></script></body></html>",
+      "_meta": {
+        "ui": {
+          "prefersBorder": true,
+          "domain": "https://widgets.example.com",
+          "csp": {
+            "connectDomains": ["https://api.weather.example"],
+            "resourceDomains": ["https://cdn.example.com"],
+            "frameDomains": []
+          }
+        },
+        "openai/widgetDescription": "Interactive 7-day forecast card.",
+        "openai/widgetCSP": {
+          "redirect_domains": ["https://maps.example.com"]
+        }
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "get_forecast",
+      "title": "Get forecast",
+      "description": "Returns a 7-day forecast for a given lat/lon.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["latitude", "longitude"],
+        "properties": {
+          "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+          "longitude": { "type": "number", "minimum": -180, "maximum": 180 }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": { "type": "string", "format": "date" },
+                "high_c": { "type": "number" },
+                "low_c": { "type": "number" },
+                "condition": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://widget/weather.html",
+          "visibility": ["model", "app"]
+        },
+        "openai/toolInvocation/invoking": "Fetching the forecast…",
+        "openai/toolInvocation/invoked": "Forecast ready."
+      }
+    }
+  ]
+}
